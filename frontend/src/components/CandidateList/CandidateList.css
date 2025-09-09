@@ -1,0 +1,50 @@
+.candidate-list {
+  width: 90%;
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 14px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.list-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom: 10px;
+}
+
+.refresh-btn {
+  background:#1976d2;
+  color:#fff;
+  border:none;
+  padding:6px 10px;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+.info { color:#555; }
+.error { color:#c62828; }
+
+.candidate-table {
+  width:100%;
+  border-collapse:collapse;
+}
+.candidate-table th, .candidate-table td {
+  border:1px solid #e0e0e0;
+  padding:8px;
+  text-align:left;
+}
+.candidate-table th {
+  background:#f5f5f5;
+}
+.delete-btn {
+  background:#e53935;
+  color:#fff;
+  border:none;
+  padding:4px 8px;
+  border-radius:4px;
+  cursor:pointer;
+}
+.delete-btn:hover { opacity:0.9; }
