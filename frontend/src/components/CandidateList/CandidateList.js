@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./CandidateList.css";
 
 const API = "http://localhost:5000/api/candidates";
@@ -7,6 +8,7 @@ export default function CandidateList() {
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   async function fetchCandidates() {
     setLoading(true);
@@ -35,10 +37,14 @@ export default function CandidateList() {
         const body = await res.json().catch(() => null);
         throw new Error(body?.message || `Delete failed (${res.status})`);
       }
-      fetchCandidates(); // refresh list
+      fetchCandidates();
     } catch (err) {
       alert(`Delete error: ${err.message}`);
     }
+  }
+
+  function handleEdit(id) {
+    navigate(`/edit/${id}`);
   }
 
   return (
@@ -74,6 +80,7 @@ export default function CandidateList() {
                 <td>{c.current_status || "-"}</td>
                 <td>{c.resume_link ? <a href={c.resume_link} target="_blank" rel="noreferrer">View</a> : "-"}</td>
                 <td>
+                  <button className="edit-btn" onClick={() => handleEdit(c.id)}>Edit</button>
                   <button className="delete-btn" onClick={() => handleDelete(c.id)}>Delete</button>
                 </td>
               </tr>

@@ -1,4 +1,3 @@
-// backend/server.js
 const express = require("express");
 const cors = require("cors");
 const sqlite3 = require("sqlite3").verbose();
@@ -19,18 +18,16 @@ const db = new sqlite3.Database(dbFile, (err) => {
   else console.log("Connected to SQLite database");
 });
 
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS candidates (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      phone_number TEXT,
-      current_status TEXT,
-      resume_link TEXT
-    )
-  `);
-});
+db.run(`
+  CREATE TABLE IF NOT EXISTS candidates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    phone_number TEXT,
+    current_status TEXT,
+    resume_link TEXT
+  )
+`);
 
 // ---------------- Swagger Setup ----------------
 const swaggerOptions = {
@@ -43,14 +40,14 @@ const swaggerOptions = {
     },
     servers: [{ url: `http://localhost:${PORT}`, description: "Local server" }],
   },
-  apis: ["./server.js"],
+  apis: [path.join(__dirname, "server.js")],
 };
 
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 /**
- * @openapi
+ * @swagger
  * components:
  *   schemas:
  *     Candidate:
@@ -73,7 +70,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // ---------------- API Routes ----------------
 
 /**
- * @openapi
+ * @swagger
  * /api/candidates:
  *   get:
  *     summary: Get all candidates
@@ -89,7 +86,33 @@ app.get("/api/candidates", (req, res) => {
 });
 
 /**
- * @openapi
+ * @swagger
+ * /api/candidates/{id}:
+ *   get:
+ *     summary: Get candidate by ID
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Candidate found
+ *       404:
+ *         description: Candidate not found
+ */
+app.get("/api/candidates/:id", (req, res) => {
+  const id = req.params.id;
+  db.get("SELECT * FROM candidates WHERE id = ?", [id], (err, row) => {
+    if (err) return res.status(500).json({ message: "Error fetching candidate" });
+    if (!row) return res.status(404).json({ message: "Candidate not found" });
+    res.json(row);
+  });
+});
+
+/**
+ * @swagger
  * /api/candidates:
  *   post:
  *     summary: Create a new candidate
@@ -124,7 +147,7 @@ app.post("/api/candidates", (req, res) => {
 });
 
 /**
- * @openapi
+ * @swagger
  * /api/candidates/{id}:
  *   put:
  *     summary: Update candidate by id
@@ -151,8 +174,8 @@ app.post("/api/candidates", (req, res) => {
 app.put("/api/candidates/:id", (req, res) => {
   const { name, email, phone_number, current_status, resume_link } = req.body;
   const sql = `UPDATE candidates SET name=?, email=?, phone_number=?, current_status=?, resume_link=? WHERE id=?`;
-  db.run(sql, [name, email, phone_number, current_status, resume_link, req.params.id], function (err) {
-    if (err) return res.status(500).json({ message: "Error updating candidate" });
+  db.run(sql, [name || "", email || "", phone_number || "", current_status || "", resume_link || "", req.params.id], function (err) {
+    if (err) return res.status(500).json({ message: "Error updating candidate", error: err.message });
     if (this.changes === 0) return res.status(404).json({ message: "Candidate not found" });
     db.get("SELECT * FROM candidates WHERE id = ?", [req.params.id], (err2, row) => {
       if (err2) return res.status(500).json({ message: "Error fetching updated candidate" });
@@ -162,7 +185,7 @@ app.put("/api/candidates/:id", (req, res) => {
 });
 
 /**
- * @openapi
+ * @swagger
  * /api/candidates/{id}:
  *   delete:
  *     summary: Delete candidate by id

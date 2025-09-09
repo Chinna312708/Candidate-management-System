@@ -1,19 +1,34 @@
 import React from "react";
+import { BrowserRouter as Router, Routes, Route, NavLink } from "react-router-dom";
+
 import "./App.css";
 import CandidateList from "./components/CandidateList/CandidateList";
 import CandidateForm from "./components/CandidateForm/CandidateForm";
 
 function App() {
   return (
-    <div>
-      <h1 style={{ textAlign: "center", marginTop: 16 }}>Candidate Management</h1>
+    <Router>
+      <div className="app-container">
+        <nav className="navbar">
+          <NavLink to="/" className={({ isActive }) => (isActive ? "active-link" : "")}>
+            Home
+          </NavLink>
+          <NavLink to="/add" className={({ isActive }) => (isActive ? "active-link" : "")}>
+            Add Candidate
+          </NavLink>
+        </nav>
 
-      {/* Form to add a new candidate */}
-      <CandidateForm />
+        <h1 className="app-title" style={{ textAlign: "center", marginTop: 16 }}>
+          Candidate Management
+        </h1>
 
-      {/* List of all candidates */}
-      <CandidateList />
-    </div>
+        <Routes>
+          <Route path="/" element={<CandidateList />} />
+          <Route path="/add" element={<CandidateForm />} />
+          <Route path="/edit/:id" element={<CandidateForm />} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 
