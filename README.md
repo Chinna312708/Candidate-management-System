@@ -140,7 +140,3 @@ Common Errors & Troubleshooting
 * Database Connection Errors
 * Ensure SQLite database file exists and server has permission to access it.
 
-
-If you want, I can **also create a Markdown version with badges, commands, and a “Tips for Running the Project” section** to make it very professional for GitHub.
-
-Do you want me to do that next?
